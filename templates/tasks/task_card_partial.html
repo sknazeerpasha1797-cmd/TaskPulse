@@ -1,0 +1,40 @@
+<div class="kanban-card glass-panel" draggable="true" data-task-id="{{ task.id }}">
+  <div class="card-tags">
+    <span class="tag {% if task.priority == 'HIGH' %}priority-high{% elif task.priority == 'MEDIUM' %}priority-medium{% else %}priority-low{% endif %}">
+      {{ task.priority }}
+    </span>
+    {% for label in task.labels.all %}
+    <span class="tag" style="background: {{ label.color }}20; color: {{ label.color }};">
+      {{ label.name }}
+    </span>
+    {% endfor %}
+  </div>
+
+  <div class="card-title">{{ task.title }}</div>
+
+  {% if task.checklist_items.exists %}
+  <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 4px;">
+    <i class="ri-checkbox-line"></i>
+    <span>{{ task.checklist_progress.completed }}/{{ task.checklist_progress.total }}</span>
+  </div>
+  {% endif %}
+
+  <div class="card-footer">
+    <div class="card-assignees">
+      {% for assignee in task.assignees.all %}
+      <div class="avatar" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--accent-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700;" title="{{ assignee.username }}">
+        {{ assignee.username|slice:":1"|upper }}
+      </div>
+      {% empty %}
+      <span style="font-size: 0.75rem; color: var(--text-muted);">Unassigned</span>
+      {% endfor %}
+    </div>
+
+    {% if task.due_date %}
+    <div style="display: flex; align-items: center; gap: 4px;">
+      <i class="ri-calendar-line"></i>
+      <span>{{ task.due_date|date:"M d" }}</span>
+    </div>
+    {% endif %}
+  </div>
+</div>

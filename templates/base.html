@@ -1,0 +1,191 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ user.profile.theme_preference|default:'dark' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TaskPulse - Project Management Platform{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Remix Icons CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- TaskPulse Master CSS -->
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <div class="app-container">
+
+    {% if user.is_authenticated %}
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="{% url 'dashboard' %}" class="brand-logo">
+          <div class="brand-icon">
+            <i class="ri-pulse-line"></i>
+          </div>
+          <span>TaskPulse</span>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-label">Overview</span>
+        <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <i class="ri-dashboard-3-line"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="{% url 'project_list' %}" class="nav-link {% if 'project' in request.resolver_match.url_name %}active{% endif %}">
+          <i class="ri-folder-kanban-line"></i>
+          <span>Projects</span>
+        </a>
+
+        <a href="{% url 'task_list' %}" class="nav-link {% if request.resolver_match.url_name == 'task_list' %}active{% endif %}">
+          <i class="ri-checkbox-multiple-line"></i>
+          <span>My Tasks</span>
+        </a>
+
+        <a href="{% url 'calendar_view' %}" class="nav-link {% if request.resolver_match.url_name == 'calendar_view' %}active{% endif %}">
+          <i class="ri-calendar-event-line"></i>
+          <span>Calendar</span>
+        </a>
+
+        <span class="nav-label">Insights & Alerts</span>
+        <a href="{% url 'analytics_dashboard' %}" class="nav-link {% if 'analytics' in request.resolver_match.url_name %}active{% endif %}">
+          <i class="ri-bar-chart-2-line"></i>
+          <span>Analytics</span>
+        </a>
+
+        <a href="{% url 'notification_inbox' %}" class="nav-link {% if 'notification' in request.resolver_match.url_name %}active{% endif %}">
+          <i class="ri-notification-3-line"></i>
+          <span>Notifications</span>
+        </a>
+
+        {% if user.is_staff %}
+        <span class="nav-label">Administration</span>
+        <a href="{% url 'admin_panel' %}" class="nav-link {% if 'admin_panel' in request.resolver_match.url_name %}active{% endif %}">
+          <i class="ri-shield-user-line"></i>
+          <span>Admin Control</span>
+        </a>
+        {% endif %}
+      </nav>
+
+      <div style="padding: 20px; border-top: 1px solid var(--border-color);">
+        <a href="{% url 'logout' %}" class="nav-link" style="color: var(--accent-red);">
+          <i class="ri-logout-box-r-line"></i>
+          <span>Log Out</span>
+        </a>
+      </div>
+    </aside>
+    {% endif %}
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper" {% if not user.is_authenticated %}style="margin-left:0;"{% endif %}>
+      
+      {% if user.is_authenticated %}
+      <!-- Top Navbar -->
+      <header class="topbar glass-nav">
+        <div class="topbar-left">
+          <button class="toggle-sidebar-btn" id="toggleSidebarBtn">
+            <i class="ri-menu-2-line"></i>
+          </button>
+          
+          <form action="{% url 'task_list' %}" method="GET" class="global-search">
+            <i class="ri-search-line"></i>
+            <input type="text" name="q" placeholder="Search tasks, projects..." value="{{ request.GET.q|default:'' }}">
+          </form>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Theme Switcher -->
+          <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle Theme">
+            <i class="ri-sun-line" id="themeIcon"></i>
+          </button>
+
+          <!-- Notifications Dropdown -->
+          <div class="notification-dropdown">
+            <button class="notification-btn" id="notificationBtn">
+              <i class="ri-notification-3-line"></i>
+              {% if unread_notifications_count > 0 %}
+              <span class="notification-badge">{{ unread_notifications_count }}</span>
+              {% endif %}
+            </button>
+
+            <div class="notification-menu glass-panel" id="notificationMenu">
+              <div class="notification-header">
+                <span>Notifications</span>
+                <a href="{% url 'notification_inbox' %}" style="font-size: 0.8rem; color: var(--accent-blue); text-decoration: none;">View All</a>
+              </div>
+              <div class="notification-list">
+                {% for n in recent_unread_notifications %}
+                <a href="{{ n.link|default:'#' }}" class="notification-item">
+                  <div>
+                    <div style="font-weight:600; font-size:0.85rem;">{{ n.title }}</div>
+                    <div style="font-size:0.8rem; color:var(--text-secondary);">{{ n.message }}</div>
+                    <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">{{ n.created_at|timesince }} ago</div>
+                  </div>
+                </a>
+                {% empty %}
+                <div style="padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+                  No new notifications
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Link -->
+          <a href="{% url 'profile' %}" class="user-profile-menu" style="text-decoration: none; color: inherit;">
+            {% if user.profile.avatar %}
+            <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" class="avatar">
+            {% else %}
+            <div class="avatar" style="background: var(--accent-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700;">
+              {{ user.username|slice:":1"|upper }}
+            </div>
+            {% endif %}
+            <div class="user-info">
+              <span class="user-name">{{ user.full_name_or_username }}</span>
+              <span class="user-role">{{ user.profile.job_title|default:'Team Member' }}</span>
+            </div>
+          </a>
+        </div>
+      </header>
+      {% endif %}
+
+      <!-- Toast Messages Flash -->
+      {% if messages %}
+      <div style="padding: 16px 32px 0;">
+        {% for message in messages %}
+        <div class="glass-panel" style="padding: 12px 20px; margin-bottom: 12px; border-left: 4px solid {% if message.tags == 'success' %}#10b981{% elif message.tags == 'error' %}#ef4444{% else %}#2563eb{% endif %};">
+          {{ message }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Main Body View -->
+      <main class="content-body">
+        {% block content %}{% endblock %}
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- JavaScript Engines -->
+  <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'js/websocket.js' %}"></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

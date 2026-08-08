@@ -1,0 +1,9 @@
+Hello,
+
+{{ inviter_name }} has invited you to join the project "{{ project_name }}" as {{ role }} on TaskPulse.
+
+To accept this invitation and join the project, please open the following link:
+{{ invite_url }}
+
+Thank you,
+TaskPulse Team

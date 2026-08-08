@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Project Invitation - TaskPulse</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0f172a; color: #f8fafc; margin: 0; padding: 24px;">
+    <div style="max-width: 580px; margin: 0 auto; background: #1e293b; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 1px solid #334155;">
+        <div style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: #ffffff; padding: 28px; text-align: center;">
+            <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.5px;">TaskPulse</h1>
+            <p style="margin: 6px 0 0 0; opacity: 0.9; font-size: 14px;">Project Collaboration Platform</p>
+        </div>
+        <div style="padding: 32px; color: #e2e8f0; line-height: 1.6;">
+            <h2 style="margin-top: 0; color: #ffffff; font-size: 20px;">You've Been Invited!</h2>
+            <p style="font-size: 15px;">
+                <strong style="color: #60a5fa;">{{ inviter_name }}</strong> has invited you to join the project 
+                <strong style="color: #ffffff;">"{{ project_name }}"</strong> as a <strong style="color: #38bdf8;">{{ role }}</strong>.
+            </p>
+            <p style="font-size: 14px; color: #94a3b8;">
+                Collaborate on tasks, track real-time progress, and work together with the team on TaskPulse.
+            </p>
+            <div style="text-align: center; margin: 32px 0;">
+                <a href="{{ invite_url }}" style="background: #3b82f6; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px; display: inline-block; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);">
+                    Accept Invitation & Join
+                </a>
+            </div>
+            <hr style="border: none; border-top: 1px solid #334155; margin: 24px 0;">
+            <p style="font-size: 12px; color: #64748b; margin-bottom: 4px;">
+                If the button above does not work, copy and paste the following URL into your browser:
+            </p>
+            <p style="font-size: 12px; word-break: break-all; margin: 0;">
+                <a href="{{ invite_url }}" style="color: #60a5fa;">{{ invite_url }}</a>
+            </p>
+        </div>
+        <div style="background-color: #0f172a; padding: 16px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #1e293b;">
+            Sent by TaskPulse • Manage your team projects efficiently
+        </div>
+    </div>
+</body>
+</html>

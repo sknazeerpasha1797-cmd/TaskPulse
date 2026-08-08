@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications Inbox - TaskPulse{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 700;">Notifications Inbox</h1>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">Real-time task assignments, completions, comments and mentions</p>
+    </div>
+    <button class="btn btn-secondary" onclick="markAllNotificationsRead()">
+      <i class="ri-check-double-line"></i> Mark All as Read
+    </button>
+  </div>
+
+  <div class="glass-panel" style="padding: 24px;">
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      {% for n in notifications %}
+      <div id="notif-item-{{ n.id }}" class="glass-panel" style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; {% if not n.is_read %}border-left: 4px solid var(--accent-blue); background: var(--accent-blue-light);{% endif %}">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+            <i class="{% if n.notification_type == 'TASK_ASSIGNED' %}ri-user-shared-line{% elif n.notification_type == 'TASK_COMPLETED' %}ri-checkbox-circle-line{% elif n.notification_type == 'COMMENT' %}ri-chat-3-line{% else %}ri-notification-3-line{% endif %}"></i>
+          </div>
+          <div>
+            <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 4px;">
+              <a href="{{ n.link|default:'#' }}" style="text-decoration: none; color: inherit;">{{ n.title }}</a>
+            </h4>
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">{{ n.message }}</p>
+            <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: block;">{{ n.created_at|timesince }} ago</span>
+          </div>
+        </div>
+
+        {% if not n.is_read %}
+        <button class="btn btn-secondary" onclick="markSingleRead({{ n.id }})" style="padding: 4px 10px; font-size: 0.8rem;">
+          Mark Read
+        </button>
+        {% endif %}
+      </div>
+      {% empty %}
+      <div style="padding: 40px; text-align: center; color: var(--text-muted);">
+        <i class="ri-notification-off-line" style="font-size: 3rem; margin-bottom: 12px; display: block;"></i>
+        Your notification inbox is completely clear!
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function markSingleRead(id) {
+  fetch(`/notifications/mark-read/${id}/`, {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+  })
+  .then(res => res.json())
+  .then(data => location.reload());
+}
+
+function markAllNotificationsRead() {
+  fetch('/notifications/mark-all-read/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+  })
+  .then(res => res.json())
+  .then(data => location.reload());
+}
+</script>
+{% endblock %}

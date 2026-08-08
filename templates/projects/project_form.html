@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - TaskPulse{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+
+  <div style="margin-bottom: 24px;">
+    <h1 style="font-size: 1.75rem; font-weight: 700;">{{ title }}</h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Define project scope, deadlines, status and priority level</p>
+  </div>
+
+  <div class="glass-panel" style="padding: 32px;">
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label>Project Title *</label>
+        {{ form.name }}
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        {{ form.description }}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-group">
+          <label>Status</label>
+          {{ form.status }}
+        </div>
+
+        <div class="form-group">
+          <label>Priority</label>
+          {{ form.priority }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-group">
+          <label>Start Date</label>
+          {{ form.start_date }}
+        </div>
+
+        <div class="form-group">
+          <label>Target Deadline</label>
+          {{ form.deadline }}
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+        <a href="{% url 'project_list' %}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary">
+          <i class="ri-check-line"></i> Save Project
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}

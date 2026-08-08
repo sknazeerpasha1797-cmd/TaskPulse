@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Team Chat - {{ project.name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <h1 style="font-size: 1.6rem; font-weight: 700;"># {{ project.name }} - Team Chat</h1>
+        <span class="tag priority-medium">Live WebSockets</span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.85rem;">Real-time messaging with project team members</p>
+    </div>
+    <a href="{% url 'kanban_board' project.slug %}" class="btn btn-secondary">
+      <i class="ri-kanban-view"></i> Back to Kanban Board
+    </a>
+  </div>
+
+  <div class="glass-panel" style="padding: 24px; display: flex; flex-direction: column; height: 70vh;">
+
+    <!-- Chat Messages Scroll Container -->
+    <div id="chatMessagesContainer" data-project-id="{{ project.id }}" style="flex: 1; overflow-y: auto; padding-right: 12px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+      {% for msg in recent_messages %}
+      <div class="chat-message glass-panel" style="padding: 12px 16px; max-width: 75%; {% if msg.sender == user %}align-self: flex-end; border-left: 4px solid var(--accent-blue);{% else %}align-self: flex-start;{% endif %}">
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+          <div style="width: 24px; height: 24px; border-radius: 50%; background: var(--accent-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700;">
+            {{ msg.sender.username|slice:":1"|upper }}
+          </div>
+          <span style="font-weight: 600; font-size: 0.85rem;">{{ msg.sender.full_name_or_username }}</span>
+          <span style="font-size: 0.7rem; color: var(--text-muted);">{{ msg.timestamp|date:"H:i M d" }}</span>
+        </div>
+        <div style="font-size: 0.9rem; line-height: 1.4;">{{ msg.message }}</div>
+      </div>
+      {% empty %}
+      <div style="text-align: center; color: var(--text-muted); padding: 40px; margin: auto;">
+        <i class="ri-chat-smile-2-line" style="font-size: 2.5rem; margin-bottom: 8px; display: block;"></i>
+        Welcome to the project chat room! Send your first message below.
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Chat Message Form -->
+    <form id="chatForm" style="display: flex; gap: 12px; align-items: center;">
+      <input type="text" id="chatInput" class="form-control" placeholder="Type your message..." autocomplete="off" style="flex: 1;">
+      <button type="submit" class="btn btn-primary" style="height: 44px; padding: 0 24px;">
+        <i class="ri-send-plane-fill"></i> Send
+      </button>
+    </form>
+
+  </div>
+
+</div>
+{% endblock %}

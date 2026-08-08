@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Calendar View - TaskPulse{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+  <div>
+    <h1 style="font-size: 1.75rem; font-weight: 700;">Task Calendar</h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Track upcoming deadlines and project milestones across dates</p>
+  </div>
+  
+  <div style="display: flex; align-items: center; gap: 16px;">
+    <h2 id="calendarMonthTitle" style="font-size: 1.2rem; font-weight: 600;">August 2026</h2>
+  </div>
+</div>
+
+<!-- Calendar Grid Container -->
+<div class="glass-panel" style="padding: 24px;">
+  <div id="calendarGridContainer"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.calendarEvents = {{ events_json|safe }};
+</script>
+<script src="{% static 'js/calendar.js' %}"></script>
+{% endblock %}

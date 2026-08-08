@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Team Members - {{ project.name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 850px; margin: 0 auto;">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h1 style="font-size: 1.75rem; font-weight: 700;">Team Members & Roles</h1>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">Manage members and access levels for <strong>{{ project.name }}</strong></p>
+    </div>
+    <a href="{% url 'project_detail' project.slug %}" class="btn btn-secondary">
+      <i class="ri-arrow-left-line"></i> Back to Project
+    </a>
+  </div>
+
+  <!-- Invite New Member Form Card -->
+  <div class="glass-panel" style="padding: 24px; margin-bottom: 32px;">
+    <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;">Invite Team Member</h3>
+    <form method="POST" style="display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="invite">
+      
+      <div style="flex: 2; min-width: 240px;">
+        <label style="font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; display: block;">User Email</label>
+        {{ invite_form.email }}
+      </div>
+
+      <div style="flex: 1; min-width: 150px;">
+        <label style="font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; display: block;">Assign Role</label>
+        {{ invite_form.role }}
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="height: 42px;">
+        <i class="ri-user-add-line"></i> Send Invite
+      </button>
+    </form>
+  </div>
+
+  <!-- Pending Invitations Card -->
+  {% if invites %}
+  <div class="glass-panel" style="padding: 24px; margin-bottom: 32px;">
+    <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;">Pending Invitations ({{ invites.count }})</h3>
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
+            <th style="padding: 12px;">Email</th>
+            <th style="padding: 12px;">Assigned Role</th>
+            <th style="padding: 12px;">Invited By</th>
+            <th style="padding: 12px;">Sent Date</th>
+            <th style="padding: 12px; text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in invites %}
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 14px 12px; font-weight: 600; color: var(--accent-blue);">
+              <i class="ri-mail-line"></i> {{ inv.email }}
+            </td>
+            <td style="padding: 14px 12px;">
+              <span class="tag priority-medium">{{ inv.get_role_display }}</span>
+            </td>
+            <td style="padding: 14px 12px; color: var(--text-muted);">
+              {{ inv.invited_by.full_name_or_username }}
+            </td>
+            <td style="padding: 14px 12px; color: var(--text-muted);">
+              {{ inv.created_at|date:"M d, Y H:i" }}
+            </td>
+            <td style="padding: 14px 12px; text-align: right;">
+              <form method="POST" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="cancel_invite">
+                <input type="hidden" name="invite_id" value="{{ inv.id }}">
+                <button type="submit" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="return confirm('Cancel this invitation?')">
+                  Cancel
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Members Roster Table -->
+  <div class="glass-panel" style="padding: 24px;">
+    <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;">Active Members ({{ members.count }})</h3>
+    
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
+            <th style="padding: 12px;">User</th>
+            <th style="padding: 12px;">Role</th>
+            <th style="padding: 12px;">Joined Date</th>
+            <th style="padding: 12px; text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in members %}
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 14px 12px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--accent-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700;">
+                  {{ m.user.username|slice:":1"|upper }}
+                </div>
+                <div>
+                  <div style="font-weight: 600;">{{ m.user.full_name_or_username }}</div>
+                  <div style="font-size: 0.8rem; color: var(--text-muted);">{{ m.user.email }}</div>
+                </div>
+              </div>
+            </td>
+            
+            <td style="padding: 14px 12px;">
+              {% if m.user == project.owner %}
+              <span class="tag priority-high">Owner</span>
+              {% else %}
+              <form method="POST" style="display: inline-block;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_role">
+                <input type="hidden" name="member_id" value="{{ m.id }}">
+                <select name="role" onchange="this.form.submit()" class="form-control" style="padding: 4px 8px; font-size: 0.8rem; width: auto;">
+                  <option value="ADMIN" {% if m.role == 'ADMIN' %}selected{% endif %}>Admin</option>
+                  <option value="MEMBER" {% if m.role == 'MEMBER' %}selected{% endif %}>Member</option>
+                  <option value="VIEWER" {% if m.role == 'VIEWER' %}selected{% endif %}>Viewer</option>
+                </select>
+              </form>
+              {% endif %}
+            </td>
+
+            <td style="padding: 14px 12px; color: var(--text-muted);">
+              {{ m.joined_at|date:"M d, Y" }}
+            </td>
+
+            <td style="padding: 14px 12px; text-align: right;">
+              {% if m.user != project.owner %}
+              <form method="POST" style="display: inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="remove">
+                <input type="hidden" name="member_id" value="{{ m.id }}">
+                <button type="submit" class="btn btn-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="return confirm('Remove user from project?')">
+                  Remove
+                </button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

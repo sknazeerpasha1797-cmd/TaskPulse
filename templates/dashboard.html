@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - TaskPulse{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+  <div>
+    <h1 style="font-size: 1.75rem; font-weight: 700;">Welcome back, {{ user.full_name_or_username }}! 👋</h1>
+    <p style="color: var(--text-muted); margin-top: 4px;">Here is an overview of your projects and active tasks.</p>
+  </div>
+  <a href="{% url 'project_create' %}" class="btn btn-primary">
+    <i class="ri-add-line"></i> Create New Project
+  </a>
+</div>
+
+<!-- Metrics Cards Grid -->
+<div class="metrics-grid">
+  <div class="metric-card glass-panel">
+    <div class="metric-info">
+      <p>Total Projects</p>
+      <h3>{{ total_projects }}</h3>
+    </div>
+    <div class="metric-icon icon-blue">
+      <i class="ri-folder-3-line"></i>
+    </div>
+  </div>
+
+  <div class="metric-card glass-panel">
+    <div class="metric-info">
+      <p>Active Tasks</p>
+      <h3>{{ active_tasks }}</h3>
+    </div>
+    <div class="metric-icon icon-yellow">
+      <i class="ri-time-line"></i>
+    </div>
+  </div>
+
+  <div class="metric-card glass-panel">
+    <div class="metric-info">
+      <p>Completed Tasks</p>
+      <h3>{{ completed_tasks }}</h3>
+    </div>
+    <div class="metric-icon icon-green">
+      <i class="ri-checkbox-circle-line"></i>
+    </div>
+  </div>
+
+  <div class="metric-card glass-panel">
+    <div class="metric-info">
+      <p>Upcoming Deadlines</p>
+      <h3>{{ upcoming_tasks.count }}</h3>
+    </div>
+    <div class="metric-icon icon-purple">
+      <i class="ri-alarm-warning-line"></i>
+    </div>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 32px;">
+
+  <!-- Recent Projects Cards -->
+  <div>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+      <h2 style="font-size: 1.2rem; font-weight: 600;">Active Projects</h2>
+      <a href="{% url 'project_list' %}" style="color: var(--accent-blue); text-decoration: none; font-size: 0.9rem; font-weight: 500;">View All</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+      {% for project in recent_projects %}
+      <div class="glass-panel" style="padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <span class="tag priority-medium" style="text-transform: uppercase;">{{ project.status }}</span>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">{{ project.tasks.count }} tasks</span>
+          </div>
+          <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 6px;">
+            <a href="{% url 'kanban_board' project.slug %}" style="text-decoration: none; color: inherit;">{{ project.name }}</a>
+          </h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+            {{ project.description|default:"No description provided." }}
+          </p>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <!-- Progress Bar -->
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px;">
+            <span style="color: var(--text-muted);">Progress</span>
+            <span style="font-weight: 600;">{{ project.completion_percentage }}%</span>
+          </div>
+          <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden;">
+            <div style="width: {{ project.completion_percentage }}%; height: 100%; background: var(--accent-blue); border-radius: 10px;"></div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="glass-panel" style="padding: 30px; text-align: center; color: var(--text-muted); grid-column: 1 / -1;">
+        No active projects found. <a href="{% url 'project_create' %}" style="color: var(--accent-blue);">Create one now!</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Activity Stream Feed -->
+  <div class="glass-panel" style="padding: 24px; display: flex; flex-direction: column;">
+    <h2 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 16px;">Team Activity Feed</h2>
+    <div style="display: flex; flex-direction: column; gap: 16px; flex: 1; overflow-y: auto; max-height: 400px;">
+      {% for act in activities %}
+      <div style="display: flex; gap: 12px; font-size: 0.85rem; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
+        <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--accent-blue-light); color: var(--accent-blue); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">
+          {{ act.actor.username|slice:":1"|upper }}
+        </div>
+        <div>
+          <div><strong style="color: var(--text-primary);">{{ act.actor.full_name_or_username }}</strong> {{ act.description }}</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">{{ act.created_at|timesince }} ago</div>
+        </div>
+      </div>
+      {% empty %}
+      <p style="color: var(--text-muted); font-size: 0.85rem;">No recent activities logged.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Analytics & Productivity - TaskPulse{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+  <div>
+    <h1 style="font-size: 1.75rem; font-weight: 700;">Analytics & Team Productivity</h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Real-time metrics, completion rates, and team workload charts</p>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">Filter Project:</label>
+    <select class="form-control" style="width: 200px;" onchange="loadAnalyticsData(this.value)">
+      <option value="all">All Projects</option>
+      {% for p in user_projects %}
+      <option value="{{ p.id }}">{{ p.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<!-- Overview Stats Cards -->
+<div class="metrics-grid">
+  <div class="metric-card glass-panel">
+    <div class="metric-info">
+      <p>Overall Completion Rate</p>
+      <h3>{{ completion_rate }}%</h3>
+    </div>
+    <div class="metric-icon icon-green">
+      <i class="ri-pie-chart-line"></i>
+    </div>
+  </div>
+
+  <div class="metric-card glass-panel">
+    <div class="metric-info">
+      <p>Total Tasks</p>
+      <h3>{{ total_tasks }}</h3>
+    </div>
+    <div class="metric-icon icon-blue">
+      <i class="ri-list-check"></i>
+    </div>
+  </div>
+
+  <div class="metric-card glass-panel">
+    <div class="metric-info">
+      <p>Completed Tasks</p>
+      <h3>{{ completed_tasks }}</h3>
+    </div>
+    <div class="metric-icon icon-purple">
+      <i class="ri-checkbox-circle-line"></i>
+    </div>
+  </div>
+
+  <div class="metric-card glass-panel">
+    <div class="metric-info">
+      <p>Active Projects</p>
+      <h3>{{ total_projects }}</h3>
+    </div>
+    <div class="metric-icon icon-yellow">
+      <i class="ri-folder-3-line"></i>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Grid -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+
+  <!-- Chart 1: Status Distribution -->
+  <div class="glass-panel" style="padding: 24px;">
+    <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;">Task Status Distribution</h3>
+    <div style="max-height: 280px; display: flex; justify-content: center;">
+      <canvas id="statusChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart 2: Priority Polar Area -->
+  <div class="glass-panel" style="padding: 24px;">
+    <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;">Task Priority Breakdown</h3>
+    <div style="max-height: 280px; display: flex; justify-content: center;">
+      <canvas id="priorityChart"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+
+  <!-- Chart 3: Weekly Productivity Line Chart -->
+  <div class="glass-panel" style="padding: 24px;">
+    <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;">Weekly Productivity Velocity</h3>
+    <div style="max-height: 300px;">
+      <canvas id="trendChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart 4: Team Workload Bar Chart -->
+  <div class="glass-panel" style="padding: 24px;">
+    <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;">Team Member Workload</h3>
+    <div style="max-height: 300px;">
+      <canvas id="teamChart"></canvas>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Kanban Board - {{ project.name }}{% endblock %}
+
+{% block content %}
+<!-- Header Bar -->
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+  <div>
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 4px;">
+      <h1 style="font-size: 1.75rem; font-weight: 700;">{{ project.name }}</h1>
+      <span class="tag priority-medium">{{ project.get_status_display }}</span>
+    </div>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Drag and drop cards across columns to update task workflow status</p>
+  </div>
+
+  <div style="display: flex; gap: 12px; align-items: center;">
+    <!-- Project Team Avatars Stack -->
+    <div class="card-assignees" style="margin-right: 8px;">
+      {% for m in project_members|slice:":5" %}
+      <div class="avatar" style="background: var(--accent-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem;" title="{{ m.username }}">
+        {{ m.username|slice:":1"|upper }}
+      </div>
+      {% endfor %}
+    </div>
+
+    <a href="{% url 'project_chat' project.slug %}" class="btn btn-secondary">
+      <i class="ri-chat-3-line"></i> Team Chat
+    </a>
+
+    <button class="btn btn-primary" onclick="document.getElementById('quickTaskModal').classList.add('show')">
+      <i class="ri-add-line"></i> Add Task
+    </button>
+  </div>
+</div>
+
+<!-- Kanban Columns Container -->
+<div class="kanban-board-container" data-project-id="{{ project.id }}">
+
+  <!-- 1. To Do Column -->
+  <div class="kanban-column glass-panel">
+    <div class="column-header">
+      <div class="column-title">
+        <i class="ri-checkbox-blank-circle-line" style="color: var(--text-muted);"></i>
+        <span>To Do</span>
+      </div>
+      <span class="card-count-badge">{{ todo_tasks.count }}</span>
+    </div>
+    <div class="column-cards" data-status="TODO">
+      {% for task in todo_tasks %}
+      {% include 'tasks/task_card_partial.html' with task=task %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 2. In Progress Column -->
+  <div class="kanban-column glass-panel">
+    <div class="column-header">
+      <div class="column-title">
+        <i class="ri-loader-4-line" style="color: var(--accent-blue);"></i>
+        <span>In Progress</span>
+      </div>
+      <span class="card-count-badge">{{ in_progress_tasks.count }}</span>
+    </div>
+    <div class="column-cards" data-status="IN_PROGRESS">
+      {% for task in in_progress_tasks %}
+      {% include 'tasks/task_card_partial.html' with task=task %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 3. Review Column -->
+  <div class="kanban-column glass-panel">
+    <div class="column-header">
+      <div class="column-title">
+        <i class="ri-eye-line" style="color: var(--accent-purple);"></i>
+        <span>Review</span>
+      </div>
+      <span class="card-count-badge">{{ review_tasks.count }}</span>
+    </div>
+    <div class="column-cards" data-status="REVIEW">
+      {% for task in review_tasks %}
+      {% include 'tasks/task_card_partial.html' with task=task %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 4. Completed Column -->
+  <div class="kanban-column glass-panel">
+    <div class="column-header">
+      <div class="column-title">
+        <i class="ri-checkbox-circle-line" style="color: var(--accent-green);"></i>
+        <span>Completed</span>
+      </div>
+      <span class="card-count-badge">{{ completed_tasks.count }}</span>
+    </div>
+    <div class="column-cards" data-status="COMPLETED">
+      {% for task in completed_tasks %}
+      {% include 'tasks/task_card_partial.html' with task=task %}
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Quick Task Creation Modal -->
+<div class="modal-backdrop" id="quickTaskModal">
+  <div class="modal-container glass-panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h3 style="font-size: 1.25rem; font-weight: 700;">Create New Task</h3>
+      <button class="btn btn-secondary" onclick="document.getElementById('quickTaskModal').classList.remove('show')" style="padding: 4px 10px;">✕</button>
+    </div>
+
+    <form id="quickTaskForm" data-project-slug="{{ project.slug }}">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Task Title *</label>
+        <input type="text" name="title" class="form-control" placeholder="e.g. Implement User Authentication" required>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="form-group">
+          <label>Status Column</label>
+          <select name="status" class="form-control">
+            <option value="TODO">To Do</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="REVIEW">Review</option>
+            <option value="COMPLETED">Completed</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Priority</label>
+          <select name="priority" class="form-control">
+            <option value="LOW">Low</option>
+            <option value="MEDIUM" selected>Medium</option>
+            <option value="HIGH">High</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" name="due_date" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label>Assign To Members</label>
+        <select name="assignees" class="form-control" multiple style="height: 90px;">
+          {% for member in project_members %}
+          <option value="{{ member.id }}">{{ member.username }} ({{ member.email }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px;">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('quickTaskModal').classList.remove('show')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Task Details Interactive Modal -->
+<div class="modal-backdrop" id="taskModalBackdrop">
+  <div class="modal-container glass-panel" style="max-width: 720px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px;">
+      <div>
+        <span id="modalTaskProject" style="font-size: 0.8rem; color: var(--accent-blue); font-weight: 600;"></span>
+        <h2 id="modalTaskTitle" style="font-size: 1.4rem; font-weight: 700; margin-top: 4px;"></h2>
+      </div>
+      <button class="btn btn-secondary" id="closeTaskModalBtn" style="padding: 4px 10px;">✕</button>
+    </div>
+
+    <!-- Details Grid -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 24px;">
+      <div>
+        <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Description</h4>
+        <p id="modalTaskDescription" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;"></p>
+
+        <!-- Checklist -->
+        <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 8px;">Checklist Subtasks</h4>
+        <div id="modalChecklistContainer" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px;"></div>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 10px;">
+        <div style="margin-bottom: 12px;">
+          <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Priority</span>
+          <span id="modalTaskPriority" class="tag priority-medium" style="text-transform: uppercase;"></span>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <span style="font-size: 0.75rem; color: var(--text-muted); display: block;">Due Date</span>
+          <strong id="modalTaskDueDate" style="font-size: 0.85rem;"></strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comments Section -->
+    <div style="border-top: 1px solid var(--border-color); padding-top: 20px;">
+      <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 12px;">Activity & Comments</h4>
+      
+      <div id="modalCommentsContainer" style="max-height: 200px; overflow-y: auto; margin-bottom: 16px;"></div>
+
+      <div style="display: flex; gap: 10px;">
+        <input type="text" id="newCommentInput" class="form-control" placeholder="Write a comment... (use @username to mention)">
+        <button class="btn btn-primary" onclick="postTaskComment()">Comment</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/kanban.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Project Invitation - {{ project.name }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 40px auto;">
+  <div class="glass-panel" style="padding: 32px; text-align: center;">
+    
+    <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 28px;">
+      <i class="ri-mail-open-line"></i>
+    </div>
+
+    <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 8px;">Project Invitation</h2>
+    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px;">
+      You have been invited to join <strong>{{ project.name }}</strong>
+    </p>
+
+    <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; text-align: left; margin-bottom: 28px;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Project:</span>
+        <span style="font-weight: 600;">{{ project.name }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Invited By:</span>
+        <span style="font-weight: 600;">{{ invite.invited_by.full_name_or_username }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Assigned Role:</span>
+        <span class="tag priority-high">{{ invite.get_role_display }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span style="color: var(--text-muted); font-size: 0.85rem;">Recipient Email:</span>
+        <span style="font-weight: 600;">{{ invite.email }}</span>
+      </div>
+    </div>
+
+    {% if user.is_authenticated and user.email|lower != invite.email|lower %}
+    <div style="background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.3); border-radius: 6px; padding: 12px; font-size: 0.85rem; color: #facc15; margin-bottom: 20px; text-align: left;">
+      <i class="ri-alert-line"></i> Note: You are currently logged in as <strong>{{ user.email }}</strong>, but this invite was sent to <strong>{{ invite.email }}</strong>. If you proceed, your current account will join the project.
+    </div>
+    {% endif %}
+
+    <form method="POST" style="display: flex; gap: 12px; justify-content: center;">
+      {% csrf_token %}
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary" style="flex: 1;">Decline</a>
+      <button type="submit" class="btn btn-primary" style="flex: 2;">
+        <i class="ri-check-line"></i> Accept Invitation
+      </button>
+    </form>
+
+  </div>
+</div>
+{% endblock %}

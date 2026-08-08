@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Control Panel - TaskPulse{% endblock %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+
+  <div style="margin-bottom: 24px;">
+    <h1 style="font-size: 1.75rem; font-weight: 700;">Admin User Control Panel</h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Elevated moderation panel to manage users, toggle suspension, and view activity status</p>
+  </div>
+
+  <div class="glass-panel" style="padding: 24px;">
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
+            <th style="padding: 12px;">User</th>
+            <th style="padding: 12px;">Email</th>
+            <th style="padding: 12px;">Role</th>
+            <th style="padding: 12px;">Date Joined</th>
+            <th style="padding: 12px;">Status</th>
+            <th style="padding: 12px; text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users_list %}
+          <tr style="border-bottom: 1px solid var(--border-color);">
+            <td style="padding: 14px 12px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--accent-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700;">
+                  {{ u.username|slice:":1"|upper }}
+                </div>
+                <div>
+                  <strong style="display: block;">{{ u.full_name_or_username }}</strong>
+                  <span style="font-size: 0.8rem; color: var(--text-muted);">@{{ u.username }}</span>
+                </div>
+              </div>
+            </td>
+
+            <td style="padding: 14px 12px; color: var(--text-secondary);">
+              {{ u.email }}
+            </td>
+
+            <td style="padding: 14px 12px;">
+              {% if u.is_superuser %}
+              <span class="tag priority-high">Superuser</span>
+              {% elif u.is_staff %}
+              <span class="tag priority-medium">Staff</span>
+              {% else %}
+              <span class="tag priority-low">Member</span>
+              {% endif %}
+            </td>
+
+            <td style="padding: 14px 12px; color: var(--text-muted);">
+              {{ u.date_joined|date:"M d, Y" }}
+            </td>
+
+            <td style="padding: 14px 12px;">
+              {% if u.is_blocked %}
+              <span class="tag priority-high" id="status-tag-{{ u.id }}">Blocked</span>
+              {% else %}
+              <span class="tag priority-low" id="status-tag-{{ u.id }}">Active</span>
+              {% endif %}
+            </td>
+
+            <td style="padding: 14px 12px; text-align: right;">
+              {% if u != request.user %}
+              <button class="btn {% if u.is_blocked %}btn-primary{% else %}btn-danger{% endif %}" id="block-btn-{{ u.id }}" onclick="toggleBlockUser({{ u.id }})" style="padding: 4px 12px; font-size: 0.8rem;">
+                {% if u.is_blocked %}Unblock User{% else %}Block User{% endif %}
+              </button>
+              {% else %}
+              <span style="font-size: 0.8rem; color: var(--text-muted);">(You)</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleBlockUser(userId) {
+  fetch(`/accounts/admin-panel/toggle-block/${userId}/`, {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCookie('csrftoken') }
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === 'success') {
+      const tag = document.getElementById(`status-tag-${userId}`);
+      const btn = document.getElementById(`block-btn-${userId}`);
+      
+      if (data.is_blocked) {
+        tag.className = 'tag priority-high';
+        tag.innerText = 'Blocked';
+        btn.className = 'btn btn-primary';
+        btn.innerText = 'Unblock User';
+        showToast(`User ${data.username} has been suspended`, 'error');
+      } else {
+        tag.className = 'tag priority-low';
+        tag.innerText = 'Active';
+        btn.className = 'btn btn-danger';
+        btn.innerText = 'Block User';
+        showToast(`User ${data.username} has been unblocked`, 'success');
+      }
+    } else {
+      showToast(data.message, 'error');
+    }
+  });
+}
+</script>
+{% endblock %}

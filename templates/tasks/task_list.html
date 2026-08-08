@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Tasks List & Filters - TaskPulse{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+  <div>
+    <h1 style="font-size: 1.75rem; font-weight: 700;">Task Search & Filters</h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Filter tasks by priority, project, and status across all workspaces</p>
+  </div>
+</div>
+
+<!-- Multi-Filter Bar Card -->
+<div class="glass-panel" style="padding: 20px; margin-bottom: 24px;">
+  <form method="GET" style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end;">
+    <div style="flex: 2; min-width: 220px;">
+      <label style="font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; display: block;">Search Keyword</label>
+      <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search by title or description...">
+    </div>
+
+    <div style="flex: 1; min-width: 140px;">
+      <label style="font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; display: block;">Project</label>
+      <select name="project" class="form-control">
+        <option value="">All Projects</option>
+        {% for p in user_projects %}
+        <option value="{{ p.id }}" {% if project_filter == p.id|stringformat:"i" %}selected{% endif %}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div style="flex: 1; min-width: 130px;">
+      <label style="font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; display: block;">Priority</label>
+      <select name="priority" class="form-control">
+        <option value="">All Priorities</option>
+        <option value="HIGH" {% if priority_filter == 'HIGH' %}selected{% endif %}>High</option>
+        <option value="MEDIUM" {% if priority_filter == 'MEDIUM' %}selected{% endif %}>Medium</option>
+        <option value="LOW" {% if priority_filter == 'LOW' %}selected{% endif %}>Low</option>
+      </select>
+    </div>
+
+    <div style="flex: 1; min-width: 130px;">
+      <label style="font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; display: block;">Status</label>
+      <select name="status" class="form-control">
+        <option value="">All Statuses</option>
+        <option value="TODO" {% if status_filter == 'TODO' %}selected{% endif %}>To Do</option>
+        <option value="IN_PROGRESS" {% if status_filter == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+        <option value="REVIEW" {% if status_filter == 'REVIEW' %}selected{% endif %}>Review</option>
+        <option value="COMPLETED" {% if status_filter == 'COMPLETED' %}selected{% endif %}>Completed</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="height: 42px;">
+      <i class="ri-filter-3-line"></i> Apply Filters
+    </button>
+  </form>
+</div>
+
+<!-- Tasks Table -->
+<div class="glass-panel" style="padding: 24px;">
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+      <thead>
+        <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-muted);">
+          <th style="padding: 12px;">Task Title</th>
+          <th style="padding: 12px;">Project</th>
+          <th style="padding: 12px;">Status</th>
+          <th style="padding: 12px;">Priority</th>
+          <th style="padding: 12px;">Due Date</th>
+          <th style="padding: 12px;">Assignees</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+        <tr style="border-bottom: 1px solid var(--border-color);">
+          <td style="padding: 14px 12px; font-weight: 600;">
+            <a href="{% url 'kanban_board' task.project.slug %}" style="text-decoration: none; color: inherit;">
+              {{ task.title }}
+            </a>
+          </td>
+          <td style="padding: 14px 12px;">
+            <a href="{% url 'project_detail' task.project.slug %}" style="color: var(--accent-blue); text-decoration: none;">
+              {{ task.project.name }}
+            </a>
+          </td>
+          <td style="padding: 14px 12px;">
+            <span class="tag {% if task.status == 'COMPLETED' %}priority-low{% elif task.status == 'IN_PROGRESS' %}priority-medium{% else %}priority-high{% endif %}">
+              {{ task.get_status_display }}
+            </span>
+          </td>
+          <td style="padding: 14px 12px;">
+            <span class="tag {% if task.priority == 'HIGH' %}priority-high{% elif task.priority == 'MEDIUM' %}priority-medium{% else %}priority-low{% endif %}">
+              {{ task.priority }}
+            </span>
+          </td>
+          <td style="padding: 14px 12px; color: var(--text-muted);">
+            {{ task.due_date|default:"None" }}
+          </td>
+          <td style="padding: 14px 12px;">
+            <div class="card-assignees">
+              {% for u in task.assignees.all %}
+              <div class="avatar" style="width: 24px; height: 24px; font-size: 0.7rem; background: var(--accent-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700;" title="{{ u.username }}">
+                {{ u.username|slice:":1"|upper }}
+              </div>
+              {% empty %}
+              <span style="font-size: 0.8rem; color: var(--text-muted);">-</span>
+              {% endfor %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" style="padding: 40px; text-align: center; color: var(--text-muted);">
+            No tasks found matching criteria.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

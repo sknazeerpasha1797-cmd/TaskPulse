@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ project.name }} - Overview{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+  <div>
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 6px;">
+      <h1 style="font-size: 1.75rem; font-weight: 700;">{{ project.name }}</h1>
+      <span class="tag priority-medium">{{ project.get_status_display }}</span>
+      {% if project.is_archived %}
+      <span class="tag priority-high">Archived</span>
+      {% endif %}
+    </div>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Created by @{{ project.owner.username }} on {{ project.created_at|date:"M d, Y" }}</p>
+  </div>
+
+  <div style="display: flex; gap: 12px;">
+    <a href="{% url 'kanban_board' project.slug %}" class="btn btn-primary">
+      <i class="ri-kanban-view"></i> Open Kanban Board
+    </a>
+    <a href="{% url 'project_chat' project.slug %}" class="btn btn-secondary">
+      <i class="ri-chat-3-line"></i> Team Chat
+    </a>
+    <a href="{% url 'project_members' project.slug %}" class="btn btn-secondary">
+      <i class="ri-team-line"></i> Manage Team
+    </a>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+
+  <!-- Main Details & Stats -->
+  <div>
+    <!-- Description Panel -->
+    <div class="glass-panel" style="padding: 24px; margin-bottom: 24px;">
+      <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 12px;">Project Description</h3>
+      <p style="color: var(--text-secondary); line-height: 1.6;">
+        {{ project.description|default:"No detailed description provided for this project." }}
+      </p>
+
+      <div style="display: flex; gap: 32px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color); font-size: 0.85rem;">
+        <div>
+          <span style="color: var(--text-muted); display: block;">Start Date</span>
+          <strong>{{ project.start_date|default:"Not set" }}</strong>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); display: block;">Deadline</span>
+          <strong>{{ project.deadline|default:"Not set" }}</strong>
+        </div>
+        <div>
+          <span style="color: var(--text-muted); display: block;">Priority Level</span>
+          <strong style="text-transform: uppercase;">{{ project.priority }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Breakdown Cards -->
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+      <div class="glass-panel" style="padding: 16px; text-align: center;">
+        <span style="font-size: 0.8rem; color: var(--text-muted);">To Do</span>
+        <h3 style="font-size: 1.5rem; font-weight: 700; margin-top: 4px;">{{ todo_count }}</h3>
+      </div>
+      <div class="glass-panel" style="padding: 16px; text-align: center;">
+        <span style="font-size: 0.8rem; color: var(--text-muted);">In Progress</span>
+        <h3 style="font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--accent-blue);">{{ in_progress_count }}</h3>
+      </div>
+      <div class="glass-panel" style="padding: 16px; text-align: center;">
+        <span style="font-size: 0.8rem; color: var(--text-muted);">In Review</span>
+        <h3 style="font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--accent-purple);">{{ review_count }}</h3>
+      </div>
+      <div class="glass-panel" style="padding: 16px; text-align: center;">
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Completed</span>
+        <h3 style="font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--accent-green);">{{ completed_count }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Info & Actions -->
+  <div>
+    <div class="glass-panel" style="padding: 24px; margin-bottom: 24px;">
+      <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;">Project Actions</h3>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <a href="{% url 'project_edit' project.slug %}" class="btn btn-secondary" style="justify-content: flex-start;">
+          <i class="ri-edit-line"></i> Edit Project Settings
+        </a>
+        <a href="{% url 'project_archive_toggle' project.slug %}" class="btn btn-secondary" style="justify-content: flex-start;">
+          <i class="ri-archive-line"></i> {% if project.is_archived %}Unarchive Project{% else %}Archive Project{% endif %}
+        </a>
+        {% if project.owner == user or user.is_staff %}
+        <a href="{% url 'project_delete' project.slug %}" class="btn btn-danger" style="justify-content: flex-start;">
+          <i class="ri-delete-bin-line"></i> Delete Project
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Team Members List Card -->
+    <div class="glass-panel" style="padding: 24px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+        <h3 style="font-size: 1.1rem; font-weight: 600;">Team Members</h3>
+        <a href="{% url 'project_members' project.slug %}" style="font-size: 0.8rem; color: var(--accent-blue); text-decoration: none;">Manage</a>
+      </div>
+      
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        {% for m in members %}
+        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 28px; height: 28px; border-radius: 50%; background: var(--accent-blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700;">
+              {{ m.user.username|slice:":1"|upper }}
+            </div>
+            <span>{{ m.user.full_name_or_username }}</span>
+          </div>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">{{ m.role }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
